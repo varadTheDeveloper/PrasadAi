@@ -8,7 +8,8 @@
     "dev": "node scripts/dev-server.mjs",
     "check": "node scripts/check-config.mjs",
     "new": "node scripts/new-business.mjs",
-    "placeid": "node scripts/place-id.mjs"
+    "placeid": "node scripts/place-id.mjs",
+    "build:cf": "node scripts/build-static.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0"

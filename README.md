@@ -25,6 +25,8 @@ assets/app.js           page logic: rating, chips, drafting, copy and open Googl
 assets/composer.js      template drafts (no AI), also the fallback when AI fails
 assets/vendor/qrcode.js QR generator (MIT, Kazuhiko Arase), served locally
 api/draft.js            Vercel function: optional Claude drafting with input validation
+functions/api/draft.js  the same function for Cloudflare Pages
+lib/review-prompt.js    shared drafting logic used by both
 businesses/<slug>.json  one file per shop: name, theme, chips, contact, Google place ID
 logos/                  shop logo (joda-kolhapuri.png)
 qr.html                 printable A5 standee with the QR code
@@ -73,6 +75,20 @@ Optional colour overrides: `"colors": { "accent": "#...", "accent2": "#...", "bg
 2. For one deployment per client, set `window.DEFAULT_BUSINESS` in `config.js`. For one shared deployment, give each client `https://<your-app>.vercel.app/?b=<slug>`.
 3. Optional AI drafting: in **Settings → Environment Variables**, add `ANTHROPIC_API_KEY`. `CLAUDE_MODEL` is optional and defaults to `claude-opus-5-5`. `claude-haiku-5-5` costs a small fraction as much and is plenty for 25–70-word drafts.
 4. Open `/qr.html?b=<slug>` and print the standee on A5.
+
+## Or deploy on Cloudflare Pages
+
+The same repo runs on Cloudflare Pages too. Its free plan allows commercial use and has no bandwidth cap.
+
+1. dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → pick this repo.
+2. Build settings:
+   - Framework preset: **None**
+   - Build command: `npm run build:cf`
+   - Build output directory: `dist`
+3. **Save and Deploy.** You get `<project>.pages.dev`.
+4. Optional AI drafting: **Settings → Variables and Secrets** → add `ANTHROPIC_API_KEY` (as a Secret) and optionally `CLAUDE_MODEL`, then redeploy.
+
+`functions/api/draft.js` is the Cloudflare version of `api/draft.js`. Both use the shared logic in `lib/review-prompt.js`. To test locally the way Cloudflare runs it: `npm run build:cf && npx wrangler pages dev dist`.
 
 ### AI drafting details
 
