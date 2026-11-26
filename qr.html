@@ -40,6 +40,43 @@ h1{margin-top:3%;font-family:'Cormorant Garamond',serif;font-style:italic;font-w
 .steps div{flex:1;max-width:30%}
 .steps b{display:block;color:var(--accent);font-size:1.5em}
 .url{margin-top:auto;font-size:clamp(8px,2vw,10px);color:var(--muted);word-break:break-all}
+/* ---- Physical print sizes (?size=4x4 | 4x6; default A5). Sizes in mm/pt so the print matches. ---- */
+.cta-line{display:none}
+[data-size] .card{aspect-ratio:auto;border:0;border-radius:0;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+[data-size] .codes{gap:3mm}
+[data-size] .with-nfc .qr,[data-size] .qr{padding:2.2mm;border-radius:2.5mm;border-width:1.5px}
+[data-size] .codes .or{font-size:10pt}
+[data-size] .nfc{gap:1.2mm}
+[data-size] .nfc b{font-size:7.5pt}
+[data-size] .nfc small{font-size:5.5pt}
+[data-size] .url{font-size:5.5pt}
+[data-size] .card::before{inset:3.5mm;border-radius:2.5mm}
+[data-size="4x6"] .card{width:101.6mm;height:152.4mm;padding:9mm 7mm 6.5mm}
+[data-size="4x6"] .logo{height:18mm;max-width:76mm}
+[data-size="4x6"] h1{font-size:17pt}
+[data-size="4x6"] .tag{font-size:6pt;margin-top:2.5mm}
+[data-size="4x6"] .ask{font-size:19pt}
+[data-size="4x6"] .stars{font-size:13pt;margin-top:.5mm}
+[data-size="4x6"] .codes{margin-top:5mm}
+[data-size="4x6"] .qr,[data-size="4x6"] .with-nfc .qr{width:44mm}
+[data-size="4x6"] .nfc{width:30mm}
+[data-size="4x6"] .steps{margin-top:7mm;font-size:8pt;margin-bottom:auto}
+[data-size="4x6"] .ask{margin-top:auto}  /* centre the middle block between logo and link */
+[data-size="4x4"] .card{width:101.6mm;height:101.6mm;padding:6.5mm 6mm 5mm}
+[data-size="4x4"] .logo{height:11.5mm;max-width:66mm}
+[data-size="4x4"] h1{font-size:14pt}
+[data-size="4x4"] .tag{font-size:5pt;margin-top:1.5mm;letter-spacing:.22em}
+[data-size="4x4"] .ask{font-size:13pt;margin-top:2.5mm}
+[data-size="4x4"] .stars{font-size:10pt}
+[data-size="4x4"] .codes{margin-top:2.5mm}
+[data-size="4x4"] .qr,[data-size="4x4"] .with-nfc .qr{width:36mm}
+[data-size="4x4"] .nfc{width:28mm}
+[data-size="4x4"] .steps{display:none}
+[data-size="4x4"] .cta-line{display:block;margin-top:2.5mm;font-size:7pt;color:var(--muted);letter-spacing:.04em}
+/* 3 mm bleed (?bleed=1): background runs 3 mm past the cut line on every side. */
+[data-bleed] body{padding:0;background:var(--card);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+[data-bleed] .card{margin:3mm;box-shadow:none}
+[data-bleed] .tools{margin:12px auto}
 @media print{
   @page{size:A5;margin:0}
   body{background:none;padding:0}
@@ -53,7 +90,10 @@ h1{margin-top:3%;font-family:'Cormorant Garamond',serif;font-style:italic;font-w
   <input id="url" aria-label="Review page link" placeholder="Review page link">
   <button id="go">Update QR</button>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nfcToggle" style="min-width:0;flex:none"> NFC tap spot</label>
-  <button onclick="print()">Print (A5)</button>
+  <select id="size" aria-label="Size" style="padding:8px;border-radius:8px;border:1px solid #ccc;font:inherit">
+    <option value="">A5</option><option value="4x6">4×6 in</option><option value="4x4">4×4 in</option>
+  </select>
+  <button onclick="print()">Print</button>
 </div>
 
 <div class="card" id="card">
@@ -76,6 +116,7 @@ h1{margin-top:3%;font-family:'Cormorant Garamond',serif;font-style:italic;font-w
     <div><b>2</b><span id="step2">Tap what you liked</span></div>
     <div><b>3</b>Post on Google</div>
   </div>
+  <div class="cta-line" id="ctaLine">Scan to leave a review</div>
   <div class="url" id="urlText"></div>
 </div>
 
@@ -99,10 +140,30 @@ h1{margin-top:3%;font-family:'Cormorant Garamond',serif;font-style:italic;font-w
   document.getElementById("go").onclick = draw;
 
   // NFC tap spot: ?nfc=1 or the checkbox. Write the same link onto the NFC sticker.
+  // Print size and bleed: ?size=4x4|4x6 (default A5), ?bleed=1 adds 3 mm on every side.
+  var params = new URLSearchParams(location.search);
+  var SIZES = { "": [148, 210], "4x6": [101.6, 152.4], "4x4": [101.6, 101.6] };
+  var sizeSel = document.getElementById("size");
+  var pageStyle = document.createElement("style"); document.head.appendChild(pageStyle);
+  function setSize(sz) {
+    if (!SIZES[sz]) sz = "";
+    sizeSel.value = sz;
+    if (sz) document.documentElement.setAttribute("data-size", sz); else document.documentElement.removeAttribute("data-size");
+    var bleed = params.get("bleed") === "1" ? 6 : 0;
+    var w = SIZES[sz][0] + bleed, h = SIZES[sz][1] + bleed;
+    // Pin the printed page to exactly one sheet so rounding never spills onto a blank second page.
+    pageStyle.textContent = "@page{size:" + w + "mm " + h + "mm;margin:0}" +
+      "@media print{html,body{width:" + w + "mm;height:" + h + "mm;min-height:0;overflow:hidden}}";
+  }
+  if (params.get("bleed") === "1") document.documentElement.setAttribute("data-bleed", "");
+  setSize(params.get("size") || "");
+  sizeSel.onchange = function () { setSize(sizeSel.value); };
+
   var nfcBox = document.getElementById("nfcToggle");
   function setNfc(on) {
     document.getElementById("card").classList.toggle("with-nfc", on);
     document.getElementById("step1").textContent = on ? "Scan or tap" : "Scan";
+    document.getElementById("ctaLine").textContent = on ? "Scan or tap to leave a review" : "Scan to leave a review";
   }
   nfcBox.checked = new URLSearchParams(location.search).get("nfc") === "1";
   nfcBox.onchange = function () { setNfc(nfcBox.checked); };
