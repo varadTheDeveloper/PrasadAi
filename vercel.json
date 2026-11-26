@@ -1,0 +1,14 @@
+{
+  "functions": {
+    "api/draft.js": {
+      "includeFiles": "businesses/**",
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/businesses/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }]
+    }
+  ]
+}
