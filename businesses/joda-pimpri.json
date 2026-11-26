@@ -1,0 +1,101 @@
+{
+  "slug": "joda-pimpri",
+  "name": "JODA Kolhapuri, Pimpri-Chinchwad",
+  "tagline": "Prasad Shoes · Pimpri-Chinchwad, Pune",
+  "logo": "logos/joda-kolhapuri.png",
+  "showName": false,
+  "theme": "leather",
+  "reviewUrl": "",
+  "googlePlaceId": "ChIJiyOvWtO5wjsR-7Hf2__WeGU",
+  "_reviewLinkNote": "Place ID from the store's Google Maps link on jodakolhapuri.com (https://maps.app.goo.gl/R9dRw2cPVLvRgSR16).",
+  "poweredBy": {
+    "label": "",
+    "url": ""
+  },
+  "contact": {
+    "phone": "+917020861805",
+    "whatsapp": "917020861805",
+    "email": "",
+    "website": "https://jodakolhapuri.com/",
+    "instagram": "https://www.instagram.com/ps_kolhapuri/",
+    "facebook": "",
+    "mapsUrl": "https://maps.app.goo.gl/R9dRw2cPVLvRgSR16",
+    "address": "Prasad Shoes, Shop No. 07, Ground Floor, Jhamtani Impressions, Sr. No. 11/2, Tapovan Mandir Road, opposite SBI Bank, near Hotel Ganesh, Pimpri Gaon, Pimpri-Chinchwad, Pune 411017"
+  },
+  "map": {
+    "query": "Prasad Shoes Kolhapuri Chappal, Jhamtani Impressions, Tapovan Mandir Road, Pimpri-Chinchwad 411017",
+    "zoom": 16
+  },
+  "categories": [
+    {
+      "id": "mens",
+      "label": "Men's Kolhapuris",
+      "good": [
+        "Authentic handmade chappals",
+        "Comfortable fit",
+        "Royal Shahu designs",
+        "Good leather quality"
+      ],
+      "bad": [
+        "My size wasn't available",
+        "Felt tight at first"
+      ]
+    },
+    {
+      "id": "womens",
+      "label": "Women's Kolhapuris",
+      "good": [
+        "Beautiful designs",
+        "Comfortable for daily wear",
+        "Lots of colour options"
+      ],
+      "bad": [
+        "Few options in my size"
+      ]
+    },
+    {
+      "id": "online",
+      "label": "Online order",
+      "good": [
+        "Delivered on time",
+        "Well packed",
+        "Easy to order on the website"
+      ],
+      "bad": [
+        "Delivery took longer",
+        "Size exchange was slow"
+      ]
+    }
+  ],
+  "general": {
+    "good": [
+      "Helpful staff",
+      "Help finding the right size",
+      "Genuine leather",
+      "Fair prices",
+      "Wide range of designs"
+    ],
+    "bad": [
+      "Store was crowded",
+      "Had to wait",
+      "Prices felt high"
+    ]
+  },
+  "sections": [
+    {
+      "eyebrow": "Since 1951",
+      "title": "Handmade Kolhapuri chappals",
+      "paragraphs": [
+        "JODA Kolhapuri is a brand from Prasad Shoes, serving customers since 1951.",
+        "Traditional Kolhapuri chappals: GI-tagged heritage craft, vegetable-tanned full-grain leather, handcrafted by master artisans."
+      ]
+    },
+    {
+      "eyebrow": "Your review",
+      "title": "Help the next customer decide",
+      "paragraphs": [
+        "If you've visited us recently, a short honest review on Google helps other customers know what to expect. Thank you!"
+      ]
+    }
+  ]
+}

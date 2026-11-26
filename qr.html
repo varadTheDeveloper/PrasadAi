@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review QR Standee</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/vendor/qrcode.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#241a08;--muted:#8a7250;--accent:#8a6111;--accent-2:#bf9324;--bg:#f6f0e2;--card:#fffdf7}
+[data-theme="noir"]{--ink:#f4efe6;--muted:#b9b2a5;--accent:#f6dc84;--accent-2:#d4a017;--bg:#e8e6e1;--card:#151517}
+[data-theme="leather"]{--ink:#1f1a16;--muted:#8c7663;--accent:#8b5a2b;--accent-2:#a87b51;--bg:#efe4d4;--card:#fffaf3}
+[data-theme="steel"]{--ink:#20242b;--muted:#8a909a;--accent:#d9451e;--accent-2:#33587a;--bg:#eceae4;--card:#fff}
+body{font-family:'Jost',sans-serif;background:var(--bg);color:#222;min-height:100vh;padding:24px 16px}
+.tools{max-width:420px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}
+.tools input{flex:1;min-width:200px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit}
+.tools button{padding:8px 14px;border:0;border-radius:8px;background:#222;color:#fff;font:600 13px 'Jost',sans-serif;cursor:pointer}
+.card{width:min(100%,148mm);aspect-ratio:148/210;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px;padding:9% 8%;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 20px 50px -25px rgba(0,0,0,.5);border:2px solid var(--accent-2);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:10px;border:1px solid var(--accent-2);border-radius:12px;opacity:.45;pointer-events:none}
+.logo{height:16%;width:auto;max-width:60%}
+h1{margin-top:3%;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:clamp(22px,6vw,34px);line-height:1.1}
+.tag{margin-top:1.5%;font-size:clamp(8px,2vw,11px);letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.ask{margin-top:6%;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(20px,5.4vw,30px)}
+.stars{margin-top:1%;color:var(--accent-2);font-size:clamp(18px,5vw,26px);letter-spacing:.15em}
+.qr{margin-top:5%;padding:3.5%;background:#fff;border-radius:14px;border:2px solid var(--accent-2);width:46%;aspect-ratio:1}
+.qr svg{width:100%;height:auto;display:block}
+.steps{margin-top:6%;display:flex;gap:5%;justify-content:center;font-size:clamp(9px,2.3vw,12px);color:var(--muted);line-height:1.35}
+.steps div{flex:1;max-width:30%}
+.steps b{display:block;color:var(--accent);font-size:1.5em}
+.url{margin-top:auto;font-size:clamp(8px,2vw,10px);color:var(--muted);word-break:break-all}
+@media print{
+  @page{size:A5;margin:0}
+  body{background:none;padding:0}
+  .tools{display:none}
+  .card{width:148mm;height:210mm;border-radius:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="tools">
+  <input id="url" aria-label="Review page link" placeholder="Review page link">
+  <button id="go">Update QR</button>
+  <button onclick="print()">Print (A5)</button>
+</div>
+
+<div class="card" id="card">
+  <img class="logo" id="logo" alt="">
+  <h1 id="name">Your Business</h1>
+  <div class="tag" id="tag"></div>
+  <div class="ask">Loved your visit?</div>
+  <div class="stars">★★★★★</div>
+  <div class="qr" id="qr"></div>
+  <div class="steps">
+    <div><b>1</b>Scan</div>
+    <div><b>2</b><span id="step2">Tap what you liked</span></div>
+    <div><b>3</b>Post on Google</div>
+  </div>
+  <div class="url" id="urlText"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var slug = (new URLSearchParams(location.search).get("b") || window.DEFAULT_BUSINESS || "").toLowerCase();
+  var defaultUrl = location.origin + "/" + (slug && slug !== window.DEFAULT_BUSINESS ? "?b=" + encodeURIComponent(slug) : "");
+  var input = document.getElementById("url");
+  input.value = new URLSearchParams(location.search).get("url") || defaultUrl;
+
+  function draw() {
+    var qr = qrcode(0, "M"); // 0 = smallest version that fits the link
+    qr.addData(input.value);
+    qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    document.getElementById("urlText").textContent = input.value.replace(/^https?:\/\//, "");
+    // A QR straight to Google skips the review page, so step 2 happens on Google.
+    document.getElementById("step2").textContent = /google\./.test(input.value) ? "Pick your stars & write" : "Tap what you liked";
+  }
+  document.getElementById("go").onclick = draw;
+
+  if (!/^[a-z0-9-]{1,60}$/.test(slug)) { draw(); return; }
+  fetch("businesses/" + slug + ".json").then(function (r) { return r.json(); }).then(function (b) {
+    document.documentElement.setAttribute("data-theme", b.theme || "ivory");
+    document.getElementById("name").textContent = b.name;
+    document.getElementById("tag").textContent = b.tagline || "";
+    document.title = b.name + " · Review QR";
+    var logo = document.getElementById("logo");
+    if (b.logo) { logo.src = b.logo; logo.alt = b.name; } else logo.remove();
+    if (b.logo && b.showName === false) document.getElementById("name").style.display = "none"; // logo already shows the name
+    if (b.standeeLine) document.getElementById("tag").textContent = b.standeeLine;
+  }).catch(function () {}).then(draw);
+})();
+</script>
+</body>
+</html>
