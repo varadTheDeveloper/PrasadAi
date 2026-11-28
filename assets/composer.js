@@ -12,20 +12,20 @@
   var T = {
     en: {
       open: {
-        5: ["Really happy with my visit to {name}.", "Great experience at {name}.", "Had a lovely time at {name}.", "Very glad I came to {name}.", "Excellent experience at {name}.", "So pleased I chose {name}.", "{name} was a great choice."],
-        4: ["Good experience at {name}.", "Pleased with my visit to {name}.", "A good visit to {name} overall.", "Nice experience at {name}.", "Satisfied with my visit to {name}."],
+        5: ["Really happy with my visit to {name}.", "Great experience at {name}.", "Had a lovely time at {name}.", "Very glad I came to {name}."],
+        4: ["Good experience at {name}.", "Pleased with my visit to {name}.", "A good visit to {name} overall."],
         3: ["My visit to {name} was okay.", "Mixed experience at {name}.", "Decent visit to {name}, with some ups and downs."],
         2: ["My visit to {name} was disappointing.", "Not the best experience at {name}."],
         1: ["Unhappy with my visit to {name}.", "A poor experience at {name}, unfortunately."]
       },
       cat: ["I came for {cat}.", "I was looking at {cat}.", "Went there for {cat}."],
-      good: ["What I liked: {list}.", "{List} stood out for me.", "Highlights were {list}.", "I especially liked {list}.", "Really appreciated {list}."],
-      goodOne: ["What I liked: {list}.", "{List} stood out for me.", "The highlight was {list}.", "I especially liked the {list}.", "Really appreciated the {list}."],
+      good: ["What I liked: {list}.", "{List} stood out for me.", "Highlights were {list}."],
+      goodOne: ["What I liked: {list}.", "{List} stood out for me.", "The highlight was {list}."],
       goodLow: ["On the plus side: {list}.", "The good part: {list}."],
       badMild: ["One thing to improve: {list}.", "Small suggestion: {list}."],
       bad: ["What could be better: {list}.", "Where it fell short: {list}."],
       close: {
-        5: ["Would recommend.", "Will be back.", "Recommended to friends and family.", "Happy to recommend them.", "Definitely recommend."],
+        5: ["Would recommend.", "Will be back.", "Recommended to friends and family."],
         4: ["Would visit again.", "Worth a visit."],
         3: ["Hope it gets better.", "Might try again."],
         2: ["Hope they sort this out."],
@@ -35,20 +35,20 @@
     },
     hinglish: {
       open: {
-        5: ["{name} mein experience bahut achha raha.", "{name} jaake bahut khushi hui.", "{name} mein bahut achha anubhav raha.", "{name} ka experience ekdum badhiya raha.", "{name} se bahut satisfied hain."],
+        5: ["{name} mein experience bahut achha raha.", "{name} pe shopping karke maza aa gaya.", "{name} jaake bahut khushi hui."],
         4: ["{name} mein achha experience raha.", "{name} ka visit kaafi achha tha."],
         3: ["{name} ka experience theek-thaak raha.", "{name} mein mixed experience raha."],
         2: ["{name} ka experience kuch khaas nahi raha."],
         1: ["{name} ka experience achha nahi raha."]
       },
       cat: ["{Cat} dekhne gaye the.", "{Cat} ke liye gaye the."],
-      good: ["{List} bahut pasand aaya.", "Sabse achha laga: {list}.", "{List} kaafi badhiya tha.", "Khaas taur pe {list} achha laga."],
+      good: ["{List} bahut pasand aaya.", "Sabse achha laga: {list}.", "{List} kaafi badhiya tha."],
       goodOne: ["{List} bahut pasand aaya.", "Sabse achha laga: {list}."],
       goodLow: ["Achhi baat: {list}.", "{List} theek tha."],
       badMild: ["Bas ek cheez mein sudhaar ho sakta hai: {list}.", "Chhota sa suggestion: {list}."],
       bad: ["Yeh behtar ho sakta tha: {list}.", "Thodi dikkat hui: {list}."],
       close: {
-        5: ["Zaroor recommend karenge.", "Phir se aayenge.", "Sabko recommend karenge.", "Ekdum recommended."],
+        5: ["Zaroor recommend karenge.", "Phir se aayenge."],
         4: ["Dobara aayenge.", "Ek baar zaroor jaayein."],
         3: ["Umeed hai aage behtar hoga."],
         2: ["Umeed hai isse theek karenge."],
