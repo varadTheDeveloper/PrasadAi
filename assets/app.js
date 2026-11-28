@@ -102,7 +102,7 @@
 
   // Ask the server once whether AI drafting is switched on (it shows the हिंदी option).
   fetch("api/draft").then(function (r) { return r.json(); })
-    .then(function (d) { S.ai = !!d.ai; if (S.ai && $("langHi")) $("langHi").classList.remove("hidden"); })
+    .then(function (d) { S.ai = !!d.ai; if (S.ai && $("langHi") && !(biz && Array.isArray(biz.languages) && biz.languages.indexOf("hi") < 0)) $("langHi").classList.remove("hidden"); })
     .catch(function () { S.ai = false; });
 
   function fatal(msg) {
@@ -119,7 +119,7 @@
     var page = $("page");
     page.innerHTML = "";
     page.appendChild($("tpl").content.cloneNode(true));
-    if (S.ai) $("langHi").classList.remove("hidden");
+    if (S.ai && $("langHi") && !(Array.isArray(biz.languages) && biz.languages.indexOf("hi") < 0)) $("langHi").classList.remove("hidden");
 
     if (biz.logo) { $("logo").src = biz.logo; $("logo").alt = biz.name; } else $("logo").remove();
     $("bizName").textContent = biz.name;
@@ -131,6 +131,16 @@
     if (!reviewUrl) {
       $("setup").classList.remove("hidden");
       $("setup").innerHTML = "<b>Setup needed:</b> add <code>googlePlaceId</code> or <code>reviewUrl</code> to <code>businesses/" + slug + ".json</code>. Until then, posting only copies the text.";
+    }
+
+    // "languages": ["en"] in the business file shows one language and hides the switch.
+    var langs = Array.isArray(biz.languages) && biz.languages.length ? biz.languages : null;
+    if (langs) {
+      if (langs.indexOf(S.lang) < 0) S.lang = langs[0];
+      $("lang").querySelectorAll("button").forEach(function (b) {
+        if (langs.indexOf(b.dataset.l) < 0) b.remove(); else b.setAttribute("aria-pressed", b.dataset.l === S.lang ? "true" : "false");
+      });
+      if (langs.length < 2) $("lang").hidden = true;
     }
 
     buildStars();
