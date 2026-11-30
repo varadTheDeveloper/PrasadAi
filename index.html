@@ -97,10 +97,25 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid va
 .label .opt{letter-spacing:.08em;text-transform:none;font-weight:500}
 
 /* stars */
-.stars{display:flex;justify-content:center;gap:6px;margin-top:14px}
-.star{background:none;border:0;padding:4px;line-height:0;border-radius:10px;transition:transform .15s ease}
-.star svg{width:42px;height:42px;fill:var(--star-off);transition:fill .2s ease,transform .2s ease}
+.stars{display:flex;justify-content:center;gap:4px;margin-top:14px}
+.star{background:none;border:0;padding:4px;line-height:0;border-radius:10px;transition:transform .15s ease;cursor:pointer}
+.star svg{width:48px;height:48px;fill:var(--accent-soft);stroke:var(--star-on);stroke-width:1.4;stroke-linejoin:round;transition:fill .2s ease,transform .2s ease}
 .star.on svg{fill:var(--star-on)}
+/* The rating card is the main action: make it stand out and say what to do. */
+.rate-panel{border:2px solid var(--accent-2);box-shadow:0 0 0 5px var(--accent-soft),var(--shadow)}
+.rate-badge{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:-6px auto 10px;padding:6px 14px;border-radius:999px;background:var(--star-on);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rate-badge svg{width:14px;height:14px;fill:currentColor}
+.tap-hint{margin-top:8px;text-align:center;font-size:15px;font-weight:700;color:var(--accent)}
+.tap-hint span:first-child{display:inline-block;animation:nudge 1.4s ease-in-out infinite}
+.rate-panel:not(.rated) .star svg{animation:wave 3.2s ease-in-out infinite}
+.rate-panel:not(.rated) .star:nth-child(2) svg{animation-delay:.12s}.rate-panel:not(.rated) .star:nth-child(3) svg{animation-delay:.24s}
+.rate-panel:not(.rated) .star:nth-child(4) svg{animation-delay:.36s}.rate-panel:not(.rated) .star:nth-child(5) svg{animation-delay:.48s}
+.rate-panel.rated .tap-hint{display:none}
+.rate-panel:not(.rated) .star-word{display:none}
+[data-theme="noir"] .rate-badge{color:#1a1408}
+@keyframes wave{0%,70%,100%{transform:none}78%{transform:translateY(-5px) scale(1.08)}86%{transform:none}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.rate-panel .star svg,.tap-hint span:first-child{animation:none!important}}
 .star:active{transform:scale(.9)}
 .stars.pop .star.on svg{animation:pop .35s ease both}
 .stars.pop .star.on:nth-child(2) svg{animation-delay:.04s}.stars.pop .star.on:nth-child(3) svg{animation-delay:.08s}
@@ -117,8 +132,6 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid va
 .chips.bad .chip[aria-pressed="true"]::before{color:var(--bad)}
 .toggle-more{display:block;margin:12px auto 0;background:none;border:0;font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
 
-textarea.note{width:100%;min-height:78px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 14px;font:400 14px/1.5 'Jost',sans-serif}
-textarea.note::placeholder{color:var(--ink-3)}
 .count{text-align:right;font-size:11px;color:var(--ink-3);margin-top:4px}
 
 /* language toggle */
@@ -149,6 +162,13 @@ textarea.note::placeholder{color:var(--ink-3)}
 
 .hidden{display:none!important}
 .reveal{animation:rise .45s ease both}
+.pick-hint{margin:16px 0 0;text-align:center;font-size:13.5px;font-weight:600;color:var(--accent)}
+.ready-pill{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:65;
+  display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font:700 15px 'Jost',sans-serif;color:#fff;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));box-shadow:0 12px 28px -10px rgba(0,0,0,.45);transition:all .3s ease;white-space:nowrap}
+.ready-pill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.ready-pill span{display:inline-block;animation:nudge 1.4s ease-in-out infinite}
+[data-theme="noir"] .ready-pill{color:#1a1408}
 
 /* ---------- footer ---------- */
 .foot{width:100%;text-align:center;animation:rise .7s .16s ease both}
@@ -182,7 +202,7 @@ textarea.note::placeholder{color:var(--ink-3)}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:360px){.star svg{width:36px;height:36px}.panel{padding:20px 14px}}
+@media (max-width:360px){.star svg{width:40px;height:40px}.panel{padding:20px 14px}}
 </style>
 </head>
 <body>
@@ -193,6 +213,7 @@ textarea.note::placeholder{color:var(--ink-3)}
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="ready-pill" id="readyPill" type="button"><b data-t="ready"></b> <span aria-hidden="true">↓</span></button>
 
 <template id="tpl">
   <header class="brand">
@@ -203,13 +224,14 @@ textarea.note::placeholder{color:var(--ink-3)}
 
   <div class="setup hidden" id="setup"></div>
 
-  <section class="panel" aria-labelledby="qRate">
+  <section class="panel rate-panel" id="ratePanel" aria-labelledby="qRate">
+    <div class="rate-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45 6.2 20.5l1.1-6.47L2.6 9.45l6.5-.95z"/></svg><span data-t="badge"></span></div>
     <h2 class="q" id="qRate" data-t="howWas"></h2>
-    <p class="q-sub" data-t="tapStars"></p>
     <div class="stars" id="stars" role="radiogroup" aria-labelledby="qRate"></div>
+    <p class="tap-hint" id="tapHint"><span aria-hidden="true">👆</span> <span data-t="tapStars"></span></p>
     <div class="star-word" id="starWord" aria-live="polite"></div>
 
-    <div id="details" class="hidden">
+    <div id="details">
       <div id="catBlock">
         <div class="label"><span data-t="shoppedFor"></span> <span class="opt" data-t="optional"></span></div>
         <div class="chips" id="cats"></div>
@@ -224,20 +246,13 @@ textarea.note::placeholder{color:var(--ink-3)}
       </div>
       <button class="toggle-more hidden" id="showBad" data-t="anyImprove"></button>
 
-      <div class="label"><span data-t="ownWords"></span> <span class="opt" data-t="optional"></span></div>
-      <textarea class="note" id="note" maxlength="400" rows="3"></textarea>
-      <div class="count"><span id="noteCount">0</span>/400</div>
-
       <div class="seg" id="lang" role="group" aria-label="Language">
         <button data-l="en" aria-pressed="true">English</button>
         <button data-l="hinglish" aria-pressed="false">Hinglish</button>
         <button data-l="hi" aria-pressed="false" id="langHi" class="hidden">हिंदी</button>
       </div>
 
-      <button class="cta" id="write" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span data-t="write"></span>
-      </button>
+      <p class="pick-hint" id="pickHint" data-t="pickHint"></p>
     </div>
   </section>
 

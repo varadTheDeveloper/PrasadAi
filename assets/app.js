@@ -4,8 +4,11 @@
 
   var UI = {
     en: {
+      badge: "Leave a Google review",
       howWas: "How was your visit?",
-      tapStars: "Tap a star to rate",
+      tapStars: "Tap a star to start",
+      pickHint: "Tap a star and what you liked. Your review appears below.",
+      ready: "Your review is ready",
       stars: ["", "Poor", "Below average", "Okay", "Good", "Excellent"],
       shoppedFor: "What did you shop for?",
       optional: "(optional)",
@@ -13,9 +16,6 @@
       likedLow: "Anything that went well?",
       better: "What could be better?",
       anyImprove: "Anything we could do better?",
-      ownWords: "In your own words",
-      notePh: "Anything specific? e.g. what you bought, who helped you…",
-      write: "Write my review",
       writing: "Writing your review…",
       yourReview: "Your review",
       editFree: "It's yours: edit anything before you post",
@@ -37,8 +37,11 @@
       icFacebook: "Facebook", icWebsite: "Website", icEmail: "Email", openMaps: "Open in Maps"
     },
     hinglish: {
+      badge: "Google review dein",
       howWas: "Aapka visit kaisa raha?",
-      tapStars: "Rating dene ke liye star tap karein",
+      tapStars: "Shuru karne ke liye star tap karein",
+      pickHint: "Star aur pasand ki cheez tap karein. Review neeche ban jayega.",
+      ready: "Aapka review taiyaar hai",
       stars: ["", "Kharab", "Theek nahi", "Theek-thaak", "Achha", "Bahut badhiya"],
       shoppedFor: "Aapne kya dekha / kharida?",
       optional: "(optional)",
@@ -46,9 +49,6 @@
       likedLow: "Kuch achha bhi laga?",
       better: "Kya behtar ho sakta hai?",
       anyImprove: "Kuch sudhaar ka suggestion?",
-      ownWords: "Apne shabdon mein",
-      notePh: "Kuch khaas? Jaise kya kharida, kisne help ki…",
-      write: "Mera review likhein",
       writing: "Review likh rahe hain…",
       yourReview: "Aapka review",
       editFree: "Yeh aapka hai: post se pehle kuch bhi badal sakte hain",
@@ -135,6 +135,8 @@
 
     buildStars();
     buildCats();
+    buildAspects();   // show what they shopped for / what stood out straight away, before any star is tapped
+    updateWrite();
     buildFooter();
     bind();
     translate();
@@ -150,7 +152,6 @@
 
   function translate() {
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
-    $("note").placeholder = t("notePh");
     $("starWord").textContent = t("stars")[S.rating] || "";
     $("goodLabel").firstElementChild.textContent = S.rating && S.rating <= 2 ? t("likedLow") : t("liked");
     document.documentElement.lang = S.lang === "en" ? "en" : "hi";
@@ -180,6 +181,7 @@
   function setRating(v) {
     var first = !S.rating;
     S.rating = v;
+    $("ratePanel").classList.add("rated");
     var wrap = $("stars");
     wrap.classList.remove("pop"); void wrap.offsetWidth; wrap.classList.add("pop");
     wrap.querySelectorAll(".star").forEach(function (s) {
@@ -188,7 +190,6 @@
       s.setAttribute("aria-checked", +s.dataset.v === v ? "true" : "false");
       s.tabIndex = +s.dataset.v === v ? 0 : -1;
     });
-    if (first) { $("details").classList.remove("hidden"); $("details").classList.add("reveal"); }
     if (v <= 3) S.showBad = true;
     buildAspects();
     translate();
@@ -250,9 +251,41 @@
     });
   }
 
+  // No "Write" button: the draft writes itself once there's a star and at least one pick,
+  // and rewrites when they change something, unless they've edited the text themselves.
+  var draftTimer = null;
   function updateWrite() {
-    var ok = S.rating && (S.good.length || S.bad.length || $("note").value.trim());
-    $("write").disabled = !ok;
+    var ok = S.rating && (S.good.length || S.bad.length);
+    var panel = $("draftPanel");
+    $("pickHint").hidden = !!ok && !panel.classList.contains("hidden");
+    clearTimeout(draftTimer);
+    if (!ok) {
+      if (!panel.classList.contains("hidden") && !S.dirty) { ++genToken; stopTyping(); panel.classList.add("hidden"); showReady(false); $("pickHint").hidden = false; }
+      return;
+    }
+    if (S.dirty) return;
+    draftTimer = setTimeout(function () {
+      var first = panel.classList.contains("hidden");
+      if (first) S.variant = 0; // same starting wording as before; "another wording" still cycles
+      generate(false);
+      $("pickHint").hidden = true;
+      if (first) { panel.classList.add("reveal"); showReady(true); }
+    }, S.ai === false ? 200 : 700);
+  }
+
+  // Floating "Your review is ready" button until the draft is on screen.
+  var readyObs = null;
+  function showReady(on) {
+    var pill = $("readyPill"), panel = $("draftPanel");
+    if (!on) { pill.classList.remove("show"); return; }
+    if (!readyObs && "IntersectionObserver" in window) {
+      readyObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { pill.classList.toggle("show", !e.isIntersecting && !panel.classList.contains("hidden") && e.boundingClientRect.top > 0); });
+      }, { threshold: 0.25 });
+      readyObs.observe(panel);
+    }
+    var r = panel.getBoundingClientRect();
+    pill.classList.toggle("show", r.top > innerHeight * 0.8);
   }
 
   // ---------- footer ----------
@@ -337,7 +370,6 @@
 
   // ---------- events ----------
   function bind() {
-    $("note").addEventListener("input", function () { $("noteCount").textContent = this.value.length; updateWrite(); });
     $("showBad").addEventListener("click", function () { S.showBad = true; buildAspects(); });
     $("lang").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b || b.dataset.l === S.lang) return;
@@ -346,7 +378,10 @@
       translate();
       if (!$("draftPanel").classList.contains("hidden") && !S.dirty) generate();
     });
-    $("write").addEventListener("click", function () { S.variant = 0; generate(true); });
+    $("readyPill").addEventListener("click", function () {
+      this.classList.remove("show");
+      $("draftPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("again").addEventListener("click", function () { S.variant++; generate(); });
     $("draft").addEventListener("input", function () { S.dirty = true; countWords(); resetPost(); });
     $("post").addEventListener("click", post);
@@ -357,7 +392,7 @@
   function payload() {
     return {
       slug: slug, rating: S.rating, category: S.cat ? S.cat.id : "",
-      good: S.good.slice(), bad: S.bad.slice(), note: $("note").value.trim(),
+      good: S.good.slice(), bad: S.bad.slice(), note: "", // no free-text box: customers write their own words on Google itself
       lang: S.lang, variant: S.variant
     };
   }
