@@ -9,7 +9,8 @@ if (!input) {
 
 // Listing ids can sit in the link as plain text, URL-encoded, or inside base64 blobs (often nested).
 function findListingId(text, depth = 0) {
-  const plain = decodeURIComponent(text.replace(/%(?![0-9a-f]{2})/gi, "%25"));
+  let plain = text;
+  try { plain = decodeURIComponent(text.replace(/%(?![0-9a-f]{2})/gi, "%25")); } catch { /* binary or half-encoded: search it as is */ }
   const m = plain.match(/0x[0-9a-f]{6,16}:0x[0-9a-f]{6,16}/i);
   if (m) return { id: m[0].toLowerCase(), name: findName(plain) };
   if (depth > 3) return null;
